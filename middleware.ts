@@ -18,7 +18,8 @@ export async function middleware(request: NextRequest) {
   ]
 
   // Check if it's a public route
-  if (publicRoutes.some(route => pathname.startsWith(route))) {
+  // "/" must only match the homepage exactly; startsWith("/") would make every route public.
+  if (publicRoutes.some(route => route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(route + "/"))) {
     return NextResponse.next()
   }
 

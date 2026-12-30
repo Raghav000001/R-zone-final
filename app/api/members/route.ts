@@ -10,6 +10,11 @@ async function dbConnect() {
 
 // GET: List all members
 export async function GET(req: NextRequest) {
+  // Member data is personal (names, phones, emails, photos, payments): logged-in staff only.
+  const user = await authenticateRequest(req);
+  if (!user || (user.role !== 'super_admin' && user.role !== 'trainer')) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   await dbConnect();
   const members = await Member.find({}).lean(); // Use lean() for better performance
   console.log('GET /api/members - Members found:', members.length);

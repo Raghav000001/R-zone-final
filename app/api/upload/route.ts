@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v2 as cloudinary } from 'cloudinary';
+import { authenticateRequest } from '@/lib/auth';
 
 // Configure Cloudinary
 cloudinary.config({
@@ -9,6 +10,11 @@ cloudinary.config({
 });
 
 export async function POST(req: NextRequest) {
+  // Only logged-in staff may upload to the gym's Cloudinary account.
+  const user = await authenticateRequest(req);
+  if (!user || (user.role !== 'super_admin' && user.role !== 'trainer')) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const { image } = await req.json();
     
