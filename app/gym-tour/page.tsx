@@ -25,10 +25,10 @@ export default function GymTourPage() {
   }
 
   const gymTourVideos = [
-    { id: 'tour1', src: '/tour1.mp4', title: 'Main Gym Area', description: 'State-of-the-art equipment and spacious workout zones' },
-    { id: 'tour2', src: '/tour2.mp4', title: 'Cardio Section', description: 'Advanced cardio machines for all fitness levels' },
-    { id: 'tour3', src: '/tour3.mp4', title: 'Weight Training', description: 'Comprehensive weight training and strength equipment' },
-    { id: 'tour4', src: '/tour4.mp4', title: 'Group Classes', description: 'Dynamic group classes and training sessions' },
+    { id: 'tour1', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/tour1.mp4', title: 'Main Gym Area', description: 'State-of-the-art equipment and spacious workout zones' },
+    { id: 'tour2', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/tour2.mp4', title: 'Cardio Section', description: 'Advanced cardio machines for all fitness levels' },
+    { id: 'tour3', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/tour3.mp4', title: 'Weight Training', description: 'Comprehensive weight training and strength equipment' },
+    { id: 'tour4', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/tour4.mp4', title: 'Group Classes', description: 'Dynamic group classes and training sessions' },
   ]
 
   return (
@@ -90,6 +90,7 @@ export default function GymTourPage() {
                   <CardContent className="p-0">
                     <div className="relative aspect-video">
                       <video
+                        preload="metadata"
                         ref={(el) => { videoRefs.current[video.id] = el }}
                         src={video.src}
                         className="w-full h-full object-cover"

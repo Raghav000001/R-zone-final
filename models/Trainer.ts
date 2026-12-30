@@ -1,5 +1,6 @@
 import mongoose, { Document, Schema } from "mongoose";
 import bcrypt from "bcryptjs";
+import { replaceDataUrls } from "@/lib/media";
 
 export interface ITrainer extends Document {
   name: string;
@@ -86,5 +87,30 @@ TrainerSchema.pre('save', async function(next) {
 TrainerSchema.methods.comparePassword = async function(candidatePassword: string): Promise<boolean> {
   return bcrypt.compare(candidatePassword, this.password);
 };
+
+const PHOTO_FIELDS = ["photo"]
+const PHOTO_FOLDER = "rzone/trainers"
+
+// Upload any base64 photos to Cloudinary before saving, so the database only stores image URLs.
+async function uploadPhotosIn(target: Record<string, any> | null | undefined) {
+  if (!target) return
+  await replaceDataUrls(target, PHOTO_FIELDS, PHOTO_FOLDER)
+  if (Array.isArray(target.galleryPhotos)) {
+    const gallery: Record<string, any> = { ...target.galleryPhotos }
+    await replaceDataUrls(gallery, Object.keys(gallery), PHOTO_FOLDER)
+    target.galleryPhotos = target.galleryPhotos.map((_: unknown, i: number) => gallery[i])
+  }
+}
+
+TrainerSchema.pre("save", async function () {
+  await uploadPhotosIn(this as any)
+})
+
+TrainerSchema.pre(["findOneAndUpdate", "updateOne"], async function () {
+  const update = this.getUpdate() as Record<string, any> | null
+  if (!update) return
+  await uploadPhotosIn(update)
+  await uploadPhotosIn(update.$set)
+})
 
 export default mongoose.models.Trainer || mongoose.model<ITrainer>("Trainer", TrainerSchema); 
