@@ -126,17 +126,17 @@ export default function HomePageClient() {
   ]
 
   const videoTestimonials = [
-    { id: 'review1', src: '/review1.mp4', title: 'Member Testimonial 1' },
-    { id: 'review2', src: '/review2.mp4', title: 'Member Testimonial 2' },
-    { id: 'review3', src: '/review3.mp4', title: 'Member Testimonial 3' },
-    { id: 'review4', src: '/review4.mp4', title: 'Member Testimonial 4' },
+    { id: 'review1', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/review1.mp4', title: 'Member Testimonial 1' },
+    { id: 'review2', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/review2.mp4', title: 'Member Testimonial 2' },
+    { id: 'review3', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/review3.mp4', title: 'Member Testimonial 3' },
+    { id: 'review4', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/review4.mp4', title: 'Member Testimonial 4' },
   ]
 
   const gymTourVideos = [
-    { id: 'tour1', src: '/tour1.mp4', title: 'Main Gym Area', description: 'State-of-the-art equipment and spacious workout zones' },
-    { id: 'tour2', src: '/tour2.mp4', title: 'Cardio Section', description: 'Advanced cardio machines for all fitness levels' },
-    { id: 'tour3', src: '/tour3.mp4', title: 'Weight Training', description: 'Comprehensive weight training and strength equipment' },
-    { id: 'tour4', src: '/tour4.mp4', title: 'Group Classes', description: 'Dynamic group classes and training sessions' },
+    { id: 'tour1', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/tour1.mp4', title: 'Main Gym Area', description: 'State-of-the-art equipment and spacious workout zones' },
+    { id: 'tour2', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/tour2.mp4', title: 'Cardio Section', description: 'Advanced cardio machines for all fitness levels' },
+    { id: 'tour3', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/tour3.mp4', title: 'Weight Training', description: 'Comprehensive weight training and strength equipment' },
+    { id: 'tour4', src: 'https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/tour4.mp4', title: 'Group Classes', description: 'Dynamic group classes and training sessions' },
   ]
 
   const containerVariants = {
@@ -291,6 +291,7 @@ export default function HomePageClient() {
                   <CardContent className="p-0">
                     <div className="relative aspect-video">
                       <video
+                        preload="metadata"
                         ref={(el) => { videoRefs.current[video.id] = el }}
                         src={video.src}
                         className="w-full h-full object-cover"
@@ -568,8 +569,9 @@ export default function HomePageClient() {
                 <CardContent className="p-0">
                   <div className="relative aspect-video">
                     <video
+                        preload="metadata"
                       ref={recoveryVideoRef}
-                      src="/recovery.mp4"
+                      src="https://res.cloudinary.com/far-fetch/video/upload/rzone/videos/recovery.mp4"
                       className="w-full h-full object-cover"
                       poster="/placeholder.jpg"
                     />
@@ -993,6 +995,7 @@ export default function HomePageClient() {
               >
                 <div className="relative h-64 w-full rounded-2xl overflow-hidden bg-gray-900 border border-gray-700 group-hover:border-orange-500/50 transition-all duration-300">
                   <video
+                        preload="metadata"
                     src={video.src}
                     className="w-full h-full object-cover"
                     muted
