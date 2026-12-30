@@ -26,6 +26,7 @@ interface Stats {
   expiredMembers: number;
   totalRevenue: number;
   monthlyRevenue: number;
+  quarterlyRevenue: number;
   totalTrainers: number;
 }
 
@@ -36,6 +37,7 @@ export default function AdminDashboard() {
     expiredMembers: 0,
     totalRevenue: 0,
     monthlyRevenue: 0,
+    quarterlyRevenue: 0,
     totalTrainers: 0,
   });
   const [loading, setLoading] = useState(true);
@@ -268,14 +270,14 @@ export default function AdminDashboard() {
           <Card className="bg-gray-800 border-gray-700">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-gray-400">
-                Total Revenue
+                Revenue This Month
               </CardTitle>
               <FaDollarSign className="h-4 w-4 text-yellow-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-white">₹{stats.totalRevenue.toLocaleString()}</div>
+              <div className="text-2xl font-bold text-white">₹{(stats.monthlyRevenue ?? 0).toLocaleString()}</div>
               <p className="text-xs text-gray-400">
-                Revenue this month
+                This quarter ₹{(stats.quarterlyRevenue ?? 0).toLocaleString()} · All time ₹{(stats.totalRevenue ?? 0).toLocaleString()}
               </p>
             </CardContent>
           </Card>

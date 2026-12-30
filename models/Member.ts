@@ -1,5 +1,6 @@
 import mongoose, { Document, Schema } from "mongoose";
 import { replaceDataUrls } from "@/lib/media";
+import { recordPaymentForChange } from "@/lib/payments";
 
 export interface IMember extends Document {
   name: string;
@@ -59,6 +60,36 @@ MemberSchema.pre(["findOneAndUpdate", "updateOne"], async function () {
   if (!update) return
   await uploadPhotosIn(update)
   await uploadPhotosIn(update.$set)
+})
+
+// ---- Payment history: record a Payment whenever a member is added or their payment changes ----
+const PAYMENT_FIELDS = "name amountPaid startDate membershipType"
+
+MemberSchema.pre("save", async function () {
+  const doc = this as any
+  doc.$locals.paymentBefore = doc.isNew
+    ? null
+    : doc.isModified("amountPaid") || doc.isModified("startDate")
+      ? await (doc.constructor as any).findById(doc._id).select(PAYMENT_FIELDS).lean()
+      : undefined // nothing payment-related changed
+})
+
+MemberSchema.post("save", async function (doc: any) {
+  if (doc.$locals.paymentBefore === undefined) return
+  await recordPaymentForChange(doc.$locals.paymentBefore, doc.toObject())
+})
+
+MemberSchema.pre(["findOneAndUpdate", "updateOne"], async function () {
+  const q = this as any
+  q._paymentBefore = await q.model.findOne(q.getQuery()).select(PAYMENT_FIELDS).lean()
+})
+
+MemberSchema.post(["findOneAndUpdate", "updateOne"], async function () {
+  const q = this as any
+  const before = q._paymentBefore
+  if (!before) return
+  const after = await q.model.findById(before._id).select(PAYMENT_FIELDS).lean()
+  await recordPaymentForChange(before, after)
 })
 
 export default mongoose.models.Member || mongoose.model<IMember>("Member", MemberSchema);

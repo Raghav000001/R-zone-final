@@ -3,7 +3,8 @@ import dbConnect from "@/lib/mongodb"
 import Member from "@/models/Member"
 import Trainer from "@/models/Trainer"
 import WellnessPlan from "@/models/WellnessPlan"
-import Revenue from "@/models/Revenue"
+import Payment from "@/models/Payment"
+import { revenuePeriodStarts } from "@/lib/payments"
 import { authenticateRequest } from "@/lib/auth"
 
 export async function GET(request: NextRequest) {
@@ -25,6 +26,11 @@ export async function GET(request: NextRequest) {
 
     await dbConnect()
 
+    const now = new Date()
+    const { monthStart, quarterStart } = revenuePeriodStarts(now)
+    const sumPayments = (match: Record<string, any>) =>
+      Payment.aggregate([{ $match: match }, { $group: { _id: null, total: { $sum: "$amount" } } }])
+
     // Get all stats
     const [
       totalMembers,
@@ -38,45 +44,16 @@ export async function GET(request: NextRequest) {
       quarterlyRevenue,
     ] = await Promise.all([
       Member.countDocuments(),
-      Member.countDocuments({ 
-        $or: [
-          { endDate: { $gt: new Date() } },
-          { endDate: { $exists: false } }
-        ]
-      }),
-      Member.countDocuments({ 
-        endDate: { $lt: new Date() }
-      }),
-      // Fixed: Use Trainer model instead of Admin model
+      // endDate: null matches both a missing and a null endDate
+      Member.countDocuments({ $or: [{ endDate: { $gt: now } }, { endDate: null }] }),
+      Member.countDocuments({ endDate: { $lte: now } }),
       Trainer.countDocuments(),
       Trainer.countDocuments({ isActive: true }),
       WellnessPlan.countDocuments(),
-      // Calculate total revenue from member amounts instead of Revenue model
-      Member.aggregate([
-        { $group: { _id: null, total: { $sum: "$amountPaid" } } }
-      ]),
-      // Calculate monthly revenue from member amounts
-      Member.aggregate([
-        {
-          $match: {
-            startDate: {
-              $gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-            },
-          },
-        },
-        { $group: { _id: null, total: { $sum: "$amountPaid" } } },
-      ]),
-      // Calculate quarterly revenue from member amounts
-      Member.aggregate([
-        {
-          $match: {
-            startDate: {
-              $gte: new Date(new Date().getFullYear(), Math.floor(new Date().getMonth() / 3) * 3, 1),
-            },
-          },
-        },
-        { $group: { _id: null, total: { $sum: "$amountPaid" } } },
-      ]),
+      // Revenue comes from payment records (see lib/payments.ts), not from members' latest amountPaid
+      sumPayments({}),
+      sumPayments({ paidAt: { $gte: monthStart } }),
+      sumPayments({ paidAt: { $gte: quarterStart } }),
     ])
 
     const stats = {
